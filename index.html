@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AVEC LA SEMEUR — 2027</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --bg: #eef4f1; --surface: #ffffff; --ink: #0f1f1c; --muted: #4e635d; --line: #d3e2dc;
+      --primary: #0f766e; --primary-2: #14532d; --accent: #d97706;
+      --ok: #15803d; --ok-soft: #dcfce7; --warn: #b45309; --warn-soft: #fef3c7;
+      --danger: #b91c1c; --danger-soft: #fee2e2; --radius: 16px; --shadow: 0 10px 28px rgba(15, 41, 38, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #dff2eb 0%, var(--bg) 48%, #e8efe9 100%);
+      color: var(--ink); line-height: 1.5;
+    }
+    .app { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+    aside {
+      background: linear-gradient(180deg, #0b2e29 0%, #123b2c 100%); color: #e7f3ef;
+      padding: 18px 12px; display: flex; flex-direction: column; gap: 6px;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .brand { padding: 6px 8px 12px; border-bottom: 1px solid rgba(255,255,255,.14); margin-bottom: 4px; }
+    .brand strong { font-size: 1.05rem; display: block; }
+    .brand small { color: #a7d1c6; font-size: .76rem; }
+    .nav-btn {
+      position: relative; width: 100%; text-align: left; background: rgba(255,255,255,.04); color: #dcebe6;
+      border: 1px solid rgba(255,255,255,.08); border-radius: 11px; padding: 9px 11px; cursor: pointer;
+      font-size: .88rem; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,.14); }
+    .nav-btn.active { background: linear-gradient(90deg, #0d9488, #16a34a); color: #fff; font-weight: 600; border-color: transparent; }
+    .nav-left { display: flex; align-items: center; gap: 8px; }
+    .badge {
+      background: #fbbf24; color: #111827; font-size: .72rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px;
+    }
+    .aside-footer {
+      margin-top: auto; display: flex; flex-direction: column; gap: 6px;
+      padding-top: 10px; border-top: 1px solid rgba(255,255,255,.14); width: 100%;
+    }
+    .side-action {
+      width: 100%; text-align: left; padding: 8px 10px; border-radius: 10px;
+      font-size: .84rem; display: flex; align-items: center; gap: 8px;
+    }
+    main { padding: 24px; max-width: 1180px; width: 100%; margin: 0 auto; }
+    .topbar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    h1 { margin: 0; font-size: 1.48rem; }
+    h2 { margin: 0 0 12px; font-size: 1.12rem; }
+    .muted { color: var(--muted); font-size: .88rem; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); }
+    .hero-banner {
+      background: linear-gradient(125deg, #0b3b36 0%, #0f766e 52%, #15803d 100%); color: #fff;
+      border-radius: 22px; padding: 26px; margin-bottom: 18px; box-shadow: 0 16px 36px rgba(15,118,110,.25);
+    }
+    .marquee-box { margin-top: 14px; background: rgba(0,0,0,.22); border-radius: 999px; overflow: hidden; padding: 7px 0; }
+    .marquee-track { display: inline-block; white-space: nowrap; padding-left: 100%; font-weight: 600; color: #fde68a; animation: marqueeMove 18s linear infinite; }
+    @keyframes marqueeMove { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+    .info-grid, .home-grid, .grid-2, .grid-3, .grid-4 { display: grid; gap: 14px; }
+    .info-grid, .home-grid, .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .info-pill { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--primary); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); }
+    .info-pill:nth-child(2) { border-left-color: var(--accent); }
+    .info-pill:nth-child(3) { border-left-color: var(--ok); }
+    .hero-btn { background: var(--surface); border: 2px solid var(--line); border-radius: 18px; padding: 22px 20px; text-align: left; cursor: pointer; box-shadow: var(--shadow); }
+    .hero-btn strong { display: block; font-size: 1.2rem; color: var(--primary-2); }
+    label { display: block; font-size: .84rem; font-weight: 600; margin-bottom: 5px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: .95rem; background: #fff; color: var(--ink); }
+    input[readonly] { background: #f1f5f9; }
+    .btn { border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 9px 14px; border-radius: 11px; cursor: pointer; font-weight: 600; font-size: .88rem; }
+    .btn.active-tab { background: #0f2e29; color: #fff; border-color: #0f2e29; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #0f766e, #15803d); border-color: transparent; color: #fff; }
+    .btn-warn { background: linear-gradient(135deg, #d97706, #b45309); border-color: transparent; color: #fff; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+    .alert { padding: 12px 14px; border-radius: 11px; margin-bottom: 12px; font-size: .9rem; }
+    .alert-ok { background: var(--ok-soft); color: var(--ok); }
+    .alert-warn { background: var(--warn-soft); color: var(--warn); }
+    .alert-danger { background: var(--danger-soft); color: var(--danger); }
+    table { width: 100%; border-collapse: collapse; font-size: .86rem; font-variant-numeric: tabular-nums; }
+    th, td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; }
+    th { background: #f3f8f6; color: var(--muted); }
+    .table-wrap { overflow-x: auto; }
+    .kpi { background: #f6faf8; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    .kpi small { display: block; color: var(--muted); }
+    .kpi strong { font-size: 1.05rem; }
+    .kpi-inline { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .progress-bar { width: 100%; height: 10px; background: #e2ece8; border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0f766e, #16a34a); transition: width .25s ease; }
+    .progress-fill.warn { background: linear-gradient(90deg, #f59e0b, #d97706); }
+    .progress-fill.danger { background: linear-gradient(90deg, #dc2626, #991b1b); }
+    .date-separator { display: flex; align-items: center; gap: 12px; margin: 18px 0 10px; color: var(--primary-2); font-weight: 700; font-size: .95rem; }
+    .date-separator::before, .date-separator::after { content: ""; flex: 1; height: 2px; background: linear-gradient(90deg, rgba(15,118,110,.35), rgba(15,118,110,.06)); }
+    .member-block { border: 1px solid var(--line); border-left: 4px solid var(--primary); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: #fafdfb; }
+    .member-line { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+    .member-block.highlight-target { border-color: var(--accent); border-left-width: 6px; background: #fffbeb; }
+    .tranche-red { color: var(--danger); font-weight: 700; }
+    .payment-history { margin-top: 8px; padding-left: 12px; border-left: 2px dashed var(--line); font-size: .85rem; color: var(--muted); }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.56); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 18px; max-width: 580px; width: 100%; padding: 22px; max-height: 88vh; overflow: auto; }
+    .hidden { display: none; }
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      aside { position: static; height: auto; }
+      .home-grid, .info-grid, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <aside aria-label="Navigation principale">
+    <div class="brand">
+      <strong id="sidebar-name">AVEC LA SEMEUR</strong>
+      <small id="sidebar-count">35 membres • 2027</small>
+    </div>
+    <button class="nav-btn active" data-view="home" onclick="showView('home')" title="Accueil"><span class="nav-left">🏠 <span>Accueil</span></span></button>
+    <button class="nav-btn" data-view="epargne" onclick="showView('epargne')" title="Épargner"><span class="nav-left">💰 <span>Épargner</span></span><span class="badge" id="badge-epargne">0</span></button>
+    <button class="nav-btn" data-view="emprunt" onclick="showView('emprunt')" title="Emprunts & Remboursement"><span class="nav-left">🏦 <span>Emprunts</span></span><span class="badge" id="badge-emprunt">0</span></button>
+    <button class="nav-btn" data-view="solidarite" onclick="showView('solidarite')" title="Solidarité"><span class="nav-left">🤝 <span>Solidarité</span></span><span class="badge" id="badge-solidarite">0</span></button>
+    <button class="nav-btn" data-view="rapport" onclick="showView('rapport')" title="Rapport Global"><span class="nav-left">📊 <span>Rapport Global</span></span></button>
+    <button class="nav-btn" data-view="whatsapp" onclick="showView('whatsapp')" title="WhatsApp & Contacts"><span class="nav-left">💬 <span>WhatsApp</span></span></button>
+    <div class="aside-footer">
+      <div class="muted" style="color:#bfe2d8;font-size:.76rem;padding:0 6px" id="auto-save-status">💾 Mémoire locale active</div>
+      <button class="btn side-action" onclick="exportJSON()" title="Exporter JSON">📤 Exporter JSON</button>
+      <button class="btn side-action" onclick="exportCSV()" title="Exporter CSV">📄 Exporter CSV</button>
+      <label class="btn side-action" style="margin:0;cursor:pointer" title="Importer JSON">📥 Importer JSON<input type="file" id="import-json-input" accept=".json" style="display:none" onchange="importJSON(event)" /></label>
+      <button class="btn side-action" onclick="openAdminDateModal()" title="Mode Admin (Date 2027)">⚙️ Mode Admin</button>
+      <button class="btn btn-danger side-action" onclick="openResetModal()" title="Réinitialiser tout">♻️ Réinitialiser</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <h1 id="page-title">Accueil</h1>
+        <div class="muted" id="samedi-info"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="badge" id="day-status-badge" style="padding:5px 10px">Vérification samedi...</span>
+        <button class="btn btn-primary" onclick="startWhatsAppBroadcast()" title="Notifier tous les membres (WhatsApp)">📲 Notifier WhatsApp</button>
+      </div>
+    </div>
+
+    <div id="toast-box"></div>
+    <div id="saturday-guard-banner"></div>
+
+    <!-- ACCUEIL -->
+    <section id="view-home">
+      <div class="hero-banner">
+        <h1 id="home-org-name" style="font-size:1.8rem;color:#fff">AVEC LA SEMEUR</h1>
+        <p id="home-presentation" style="margin:8px 0 0;max-width:780px;color:#e6f6f0"></p>
+        <div class="marquee-box"><div class="marquee-track" id="home-motto-track"></div></div>
+      </div>
+      <div class="info-grid">
+        <div class="info-pill"><strong>Présentation</strong><div class="muted" id="home-pres-short"></div></div>
+        <div class="info-pill"><strong>Objectifs</strong><div class="muted" id="home-objectives"></div></div>
+        <div class="info-pill"><strong>Vision</strong><div class="muted" id="home-vision"></div></div>
+      </div>
+      <div class="home-grid">
+        <button class="hero-btn" onclick="showView('epargne')"><strong>💰 Épargner</strong><span class="muted">Ordre auto N° 1 → fin • Brouillon : <span id="home-b-ep">0</span></span></button>
+        <button class="hero-btn" onclick="showView('emprunt')"><strong>🏦 Emprunts & Remboursement</strong><span class="muted">Plafonds 3× / 2× / 1× • Brouillon : <span id="home-b-em">0</span></span></button>
+        <button class="hero-btn" onclick="showView('solidarite')"><strong>🤝 Solidarité</strong><span class="muted">Cotisations, Interventions & Pénalités • Brouillon : <span id="home-b-so">0</span></span></button>
+      </div>
+    </section>
+
+    <!-- EPARGNER -->
+    <section id="view-epargne" class="hidden">
+      <div class="card">
+        <h2>Épargner (Saisie séquentielle automatique)</h2>
+        <div id="ep-msg"></div>
+        <div class="grid-3">
+          <div><label>Membre en cours (auto)</label><input type="text" id="ep-member-display" readonly /></div>
+          <div><label>Nombre de parts (0 à 5)</label><input type="number" id="ep-parts" min="0" max="5" value="0" oninput="renderEpargneInfo()" /></div>
+          <div><label>Montant du jour (FC)</label><input type="text" id="ep-amount" readonly /></div>
+        </div>
+        <div class="row-actions">
+          <button class="btn btn-primary" id="ep-add-btn" onclick="addDraftEpargne()">Valider & passer au suivant</button>
+          <button class="btn btn-warn hidden" id="ep-next-unrecorded-btn" onclick="jumpToNextUnrecordedEpargne()">Passer au membre suivant non enregistré</button>
+          <button class="btn" onclick="restartSequence('epargne')">Revenir à N° 1</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Brouillon Épargne en attente</h2>
+        <div class="muted" id="ep-completion-text"></div>
+        <div class="progress-bar"><div class="progress-fill" id="ep-progress-fill"></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Membre</th><th>Parts</th><th>Montant</th><th>Action</th></tr></thead><tbody id="draft-ep-body"></tbody></table></div>
+        <div class="row-actions" id="ep-confirm-wrap" style="display:none"><button class="btn btn-warn" onclick="openConfirmModal('epargne')">Confirmer l'opération épargne</button></div>
+      </div>
+    </section>
+
+    <!-- EMPRUNTS & REMBOURSEMENT -->
+    <section id="view-emprunt" class="hidden">
+      <div class="card">
+        <div class="row-actions" style="margin-top:0;margin-bottom:12px">
+          <button type="button" class="btn active-tab" id="mode-emprunt-btn" onclick="setLoanMode('emprunt')">Emprunt</button>
+          <button type="button" class="btn" id="mode-remboursement-btn" onclick="setLoanMode('remboursement')">Remboursement</button>
+        </div>
+        <div id="loan-panel-emprunt">
+          <h2>Enregistrement d'un emprunt</h2>
+          <div id="em-elig-box"></div>
+          <div class="grid-3">
+            <div><label>Membre</label><select id="em-member" onchange="renderEmpruntInfo()"></select></div>
+            <div><label>Plafond autorisé (<span id="em-tier-label">3×</span>)</label><input type="text" id="em-cap-display" readonly /></div>
+            <div><label>Montant demandé (FC)</label><input type="number" id="em-amount" min="500" step="500" value="0" oninput="renderEmpruntInfo()" /></div>
+          </div>
+          <div class="row-actions"><button class="btn btn-primary" id="em-add-btn" onclick="addDraftEmprunt()">Ajouter au brouillon</button></div>
+        </div>
+        <div id="loan-panel-remboursement" class="hidden">
+          <h2>Remboursement / Acquittement de dette</h2>
+          <div id="remb-msg"></div>
+          <div class="grid-3">
+            <div><label>Membre avec dette</label><select id="remb-loan-select" onchange="syncRepaymentDate();renderRemboursementPanel()"></select></div>
+            <div><label>Date de paiement</label><input type="date" id="remb-date" min="2027-01-01" max="2027-12-31" /></div>
+            <div><label>Montant payé (FC)</label><input type="number" id="remb-amount" min="100" step="500" oninput="renderRemboursementPanel()" /></div>
+          </div>
+          <div id="remb-details" style="margin-top:12px"></div>
+          <div class="row-actions">
+            <button class="btn btn-primary" id="remb-submit-btn" onclick="applyRemboursementFromPanel()">Enregistrer le paiement</button>
+            <button class="btn" onclick="goToMemberInReport(getSelectedRembMember())">Voir dans le rapport global</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Synthèse concise des dettes d'emprunt</h2>
+        <div id="em-concise-summary" class="muted">Aucune dette d'emprunt active.</div>
+      </div>
+
+      <div class="card" id="em-draft-card">
+        <h2>Brouillon Emprunts en attente</h2>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Membre</th><th>Dette contractée</th><th>Total avec intérêt 1</th><th>Action</th></tr></thead><tbody id="draft-em-body"></tbody></table></div>
+        <div class="row-actions"><button class="btn btn-warn" id="em-confirm-btn" onclick="openConfirmModal('emprunt')">Confirmer l'opération emprunt</button></div>
+      </div>
+    </section>
+
+    <!-- SOLIDARITE -->
+    <section id="view-solidarite" class="hidden">
+      <div class="card">
+        <div class="row-actions" style="margin-top:0;margin-bottom:12px">
+          <button type="button" class="btn active-tab" id="so-tab-cot" onclick="setSolidariteTab('cotisation')">Cotisation & Dettes</button>
+          <button type="button" class="btn" id="so-tab-int" onclick="setSolidariteTab('intervention')">Intervention sociale</button>
+          <button type="button" class="btn" id="so-tab-pen" onclick="setSolidariteTab('penalite')">Pénalité</button>
+        </div>
+
+        <div id="so-panel-cotisation">
+          <h2>Solidarité — 500 FC / samedi (Saisie séquentielle automatique)</h2>
+          <div id="so-msg"></div>
+          <div class="grid-3">
+            <div><label>Membre en cours (auto)</label><input type="text" id="so-member-display" readonly /></div>
+            <div class="kpi"><small>Semaines non contribuées (confirmées)</small><strong id="so-weeks-unpaid">0</strong></div>
+            <div class="kpi kpi-inline">
+              <div><small>Montant dû solidarité</small><strong id="so-dette">0 FC</strong></div>
+              <button type="button" class="btn" id="so-reduce-btn" onclick="toggleDebtBox()">Réduire la dette</button>
+            </div>
+          </div>
+          <div id="so-debt-box" class="hidden" style="margin-top:12px">
+            <label>Montant à payer pour réduire ou solder la dette (max : <span id="so-max-debt">0 FC</span>)</label>
+            <input type="number" id="so-debt-amount" min="0" step="500" value="0" oninput="renderSolidaritePreview()" />
+            <div id="so-debt-preview" style="margin-top:10px"></div>
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-primary" id="so-add-btn" onclick="addDraftSolidarite(false)">Accepter</button>
+            <button class="btn btn-warn" id="so-skip-btn" onclick="addDraftSolidarite(true)">Passer</button>
+          </div>
+          <div class="row-actions">
+            <button class="btn" onclick="jumpPrevDisputeMember()">Précédent membre en litige</button>
+            <button class="btn" onclick="jumpNextDisputeMember()">Prochain membre en litige</button>
+          </div>
+        </div>
+
+        <div id="so-panel-intervention" class="hidden">
+          <h2>Intervention sociale (réduction sur la solidarité)</h2>
+          <div class="grid-2">
+            <div>
+              <label>Motif</label>
+              <select id="int-reason" onchange="toggleInterventionNote()">
+                <option value="Décès du membre ou son familier proche">Décès du membre ou son familier proche</option>
+                <option value="Mariage du membre">Mariage du membre</option>
+                <option value="Mariage d'un enfant du proche">Mariage d'un enfant du proche</option>
+                <option value="Maladie grave du membre">Maladie grave du membre</option>
+                <option value="Accouchement">Accouchement</option>
+                <option value="Autre à préciser">Autre à préciser</option>
+              </select>
+            </div>
+            <div><label>Montant à donner (FC)</label><input type="number" id="int-amount" min="500" step="500" value="0" /></div>
+          </div>
+          <div id="int-note-wrap" class="hidden" style="margin-top:12px">
+            <label>Observation libre</label>
+            <input type="text" id="int-note" placeholder="Précisez le motif ou l'observation..." />
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-primary" id="int-add-btn" onclick="addDraftIntervention()">Ajouter l'intervention au brouillon</button>
+          </div>
+          <div class="table-wrap" style="margin-top:14px">
+            <table><thead><tr><th>Date</th><th>Motif</th><th>Observation</th><th>Montant</th><th>Action</th></tr></thead><tbody id="draft-int-body"></tbody></table>
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-warn" id="int-confirm-btn" onclick="openConfirmModal('intervention')">Confirmer l'intervention sociale</button>
+          </div>
+        </div>
+
+        <div id="so-panel-penalite" class="hidden">
+          <h2>Pénalité (Solidarité)</h2>
+          <div class="grid-3">
+            <div><label>Numéro membre</label><select id="pen-member"></select></div>
+            <div><label>Montant (FC)</label><input type="number" id="pen-amount" min="100" step="100" value="0" /></div>
+            <div><label>Motif libre</label><input type="text" id="pen-reason" placeholder="Motif de la pénalité..." /></div>
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-primary" id="pen-add-btn" onclick="addDraftPenalite()">Ajouter la pénalité au brouillon</button>
+          </div>
+          <div class="table-wrap" style="margin-top:14px">
+            <table><thead><tr><th>Date</th><th>Membre</th><th>Motif</th><th>Montant</th><th>Action</th></tr></thead><tbody id="draft-pen-body"></tbody></table>
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-warn" id="pen-confirm-btn" onclick="openConfirmModal('penalite')">Confirmer la pénalité</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="so-cotisation-blocks">
+        <div class="card">
+          <h2>Brouillon Solidarité en attente</h2>
+          <div class="table-wrap">
+            <table><thead><tr><th>Date</th><th>Membre</th><th>Dette avant</th><th>Base</th><th>Dette payée</th><th>Total</th><th>Action</th></tr></thead><tbody id="draft-so-body"></tbody></table>
+          </div>
+          <div class="row-actions"><button class="btn btn-warn" id="so-confirm-btn" onclick="openConfirmModal('solidarite')">Confirmer l'opération solidarité</button></div>
+        </div>
+
+        <div class="card">
+          <h2>Synthèse des membres redevables de solidarité (après confirmation)</h2>
+          <div id="so-pending-summary"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RAPPORT GLOBAL -->
+    <section id="view-rapport" class="hidden">
+      <div class="card">
+        <div class="grid-4">
+          <div class="kpi"><small>Épargne (Précédent + Jour)</small><strong id="kpi-ep-prev-day">0 FC + 0 FC</strong></div>
+          <div class="kpi"><small>Solidarité (Précédent + Jour)</small><strong id="kpi-so-prev-day">0 FC + 0 FC</strong></div>
+          <div class="kpi"><small>Interventions sociales</small><strong id="kpi-int-total">0 FC</strong></div>
+          <div class="kpi"><small>Calcul général</small><strong id="kpi-general-total">0 FC</strong></div>
+        </div>
+        <div id="rapport-calc-detail" class="muted" style="margin-top:10px"></div>
+        <div class="row-actions">
+          <button class="btn active-tab" id="tab-rep-ep" onclick="setRapportTab('epargne')">Épargnes</button>
+          <button class="btn" id="tab-rep-em" onclick="setRapportTab('emprunt')">Emprunts</button>
+          <button class="btn" id="tab-rep-so" onclick="setRapportTab('solidarite')">Solidarité</button>
+        </div>
+      </div>
+      <div class="card" id="rep-panel-epargne"><h2>Épargnes — Lignes individuelles</h2><div id="rep-ep-content"></div></div>
+      <div class="card hidden" id="rep-panel-emprunt">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+          <h2 style="margin:0">Emprunts par date puis par membre</h2>
+          <button class="btn btn-primary" onclick="openLoanRemboursementTab()">Ouvrir Remboursement</button>
+        </div>
+        <div id="rep-em-content"></div>
+      </div>
+      <div class="card hidden" id="rep-panel-solidarite">
+        <h2>Solidarité — Lignes individuelles & totaux</h2>
+        <div id="rep-so-totals" class="alert alert-warn"></div>
+        <div id="rep-so-content"></div>
+      </div>
+    </section>
+
+    <!-- WHATSAPP -->
+    <section id="view-whatsapp" class="hidden">
+      <div class="card"><h2>Numéros WhatsApp</h2><div class="table-wrap"><table><thead><tr><th>Membre</th><th>Numéro WhatsApp</th><th>Action</th></tr></thead><tbody id="wa-body"></tbody></table></div></div>
+    </section>
+  </main>
+</div>
+
+<!-- MODALES -->
+<div class="modal-backdrop" id="admin-date-modal">
+  <div class="modal">
+    <h2>Mode Admin — Date de test (Calendrier 2027)</h2>
+    <label style="margin-top:10px">Date 2027</label><input type="date" id="admin-date-input" min="2027-01-01" max="2027-12-31" />
+    <div class="row-actions">
+      <button class="btn btn-primary" onclick="applyAdminDate()">Appliquer la date</button>
+      <button class="btn" onclick="resetToCalendar2027Saturday()">Revenir au calendrier 2027</button>
+      <button class="btn" onclick="closeModal('admin-date-modal')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="confirm-modal">
+  <div class="modal">
+    <h2 id="confirm-title">Confirmer l'opération</h2>
+    <p class="muted" id="confirm-summary"></p>
+    <div class="row-actions">
+      <button class="btn btn-primary" id="confirm-go-btn">Confirmer (mise à jour directe)</button>
+      <button class="btn" onclick="closeModal('confirm-modal')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="reset-modal">
+  <div class="modal">
+    <h2>Réinitialiser tout</h2>
+    <p class="alert alert-danger">Efface toutes les données enregistrées localement.</p>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:10px"><input type="checkbox" id="reset-check" style="width:auto" /> Je confirme vouloir remettre tous les membres à zéro.</label>
+    <div class="row-actions">
+      <button class="btn btn-danger" onclick="performReset()">Effacer définitivement</button>
+      <button class="btn" onclick="closeModal('reset-modal')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="wa-modal">
+  <div class="modal">
+    <h2>Notification WhatsApp séquentielle</h2>
+    <div id="wa-step-info" class="muted" style="margin-bottom:8px"></div>
+    <textarea id="wa-message" rows="15"></textarea>
+    <div class="row-actions">
+      <button class="btn btn-primary" onclick="sendCurrentWhatsApp()">Envoyer & Suivant</button>
+      <button class="btn" onclick="closeModal('wa-modal')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MEMBER_COUNT = 35, PART_PRICE = 10000, SOLIDARITE_PRICE = 500, STORAGE_KEY = 'avec_la_semeur_2027_v14';
+const AVEC_CONFIG = {
+  nom: 'AVEC LA SEMEUR',
+  devise: 'Devise : Semer chaque samedi, récolter la dignité • Solidarité • Transparence • Croissance partagée',
+  presentationLongue: 'Association villageoise d\'épargne et de crédit dédiée à la discipline financière, l\'entraide hebdomadaire et l\'accès au microcrédit solidaire.',
+  presentationCourte: 'Caisse rotative organisée chaque samedi du calendrier 2027 avec suivi individuel.',
+  objectifs: 'Épargne régulière (0 à 5 parts), prêts plafonnés selon le trimestre, solidarité 500 FC.',
+  vision: 'Bâtir une communauté autonome où chaque membre finance ses projets sans endettement abusif.'
+};
+
+function toISO(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function get2027Saturdays() { const list = [], d = new Date(2027, 0, 1); while (d.getFullYear() === 2027) { if (d.getDay() === 6) list.push(toISO(d)); d.setDate(d.getDate() + 1); } return list; }
+const SATURDAYS_2027 = get2027Saturdays();
+function formatFR(iso) { if (!iso || iso === '—') return '—'; const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; }
+function addMonthsISO(iso, months) { const [y, m, d] = iso.split('-').map(Number); return toISO(new Date(y, m - 1 + months, d)); }
+function daysBetweenISO(isoA, isoB) { return Math.round((new Date(`${isoB}T00:00:00`) - new Date(`${isoA}T00:00:00`)) / 86400000); }
+function getDefault2027Date() { const t = toISO(new Date()); return t < '2027-01-02' ? '2027-01-02' : (t > '2027-12-31' ? SATURDAYS_2027[SATURDAYS_2027.length - 1] : t); }
+
+function createEmptyState() {
+  return {
+    activeDate: getDefault2027Date(), adminOverrideActive: false,
+    seq: { epargne: 1, solidarite: 1 },
+    members: Array.from({ length: MEMBER_COUNT }, (_, i) => ({ id: i + 1, label: `N° ${i + 1}`, whatsapp: '' })),
+    drafts: { epargne: [], emprunt: [], solidarite: [], intervention: [], penalite: [] },
+    validated: { epargne: [], emprunt: [], solidarite: [], intervention: [], penalite: [] }
+  };
+}
+
+let state = loadState(), debtBoxOpen = false, rapportTab = 'epargne', loanMode = 'emprunt', solidariteTab = 'cotisation', highlightedMemberId = null, waQueue = [], waIndex = 0, lastRepayDateSynced = '';
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return createEmptyState();
+    const p = JSON.parse(raw), b = createEmptyState();
+    return { ...b, ...p, seq: { ...b.seq, ...(p.seq || {}) }, members: b.members.map((m, i) => p.members?.[i] ? { ...m, whatsapp: p.members[i].whatsapp || '' } : m), drafts: { ...b.drafts, ...(p.drafts || {}) }, validated: { ...b.validated, ...(p.validated || {}) } };
+  } catch { return createEmptyState(); }
+}
+function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); const el = document.getElementById('auto-save-status'); if (el) el.textContent = `💾 Sauvegardé ${new Date().toLocaleTimeString('fr-FR')}`; }
+function isSaturday(iso) { return SATURDAYS_2027.includes(iso); }
+function canModifyData() { return isSaturday(state.activeDate) || Boolean(state.adminOverrideActive); }
+function formatFC(n) { return `${Number(n || 0).toLocaleString('fr-FR')} FC`; }
+function toast(msg, type = 'ok') { const box = document.getElementById('toast-box'); box.innerHTML = `<div class="alert alert-${type}">${msg}</div>`; setTimeout(() => { if (box.innerHTML.includes(msg)) box.innerHTML = ''; }, 4200); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `avec-la-semeur-2027-${state.activeDate}.json`; a.click(); URL.revokeObjectURL(a.href); toast('Export JSON effectué.');
+}
+function exportCSV() {
+  const rows = [['Type', 'Date', 'Membre', 'Montant_FC', 'Detail']];
+  state.validated.epargne.forEach(r => rows.push(['Epargne', r.date, r.memberId, r.amount, `${r.parts} parts`]));
+  state.validated.emprunt.forEach(l => rows.push(['Emprunt', l.date, l.memberId, l.capital, `Reste ${computeLoanDetails(l).remainingDebt}`]));
+  state.validated.solidarite.forEach(r => rows.push(['Solidarite', r.date, r.memberId, r.total, `Base ${r.base}`]));
+  state.validated.intervention.forEach(r => rows.push(['Intervention', r.date, '', r.amount, `${r.reason} ${r.note || ''}`.trim()]));
+  state.validated.penalite.forEach(r => rows.push(['Penalite', r.date, r.memberId, r.amount, r.reason]));
+  const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `avec-la-semeur-2027-${state.activeDate}.csv`; a.click(); URL.revokeObjectURL(a.href); toast('Export CSV effectué.');
+}
+function importJSON(e) {
+  const file = e.target.files?.[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result), base = createEmptyState();
+      state = { ...base, ...parsed, seq: { ...base.seq, ...(parsed.seq || {}) }, drafts: { ...base.drafts, ...(parsed.drafts || {}) }, validated: { ...base.validated, ...(parsed.validated || {}) } };
+      saveLocal(); renderAll(); toast('Import JSON réussi.');
+    } catch { toast('Fichier JSON invalide.', 'danger'); }
+  };
+  reader.readAsText(file); e.target.value = '';
+}
+
+function openAdminDateModal() { document.getElementById('admin-date-input').value = state.activeDate; document.getElementById('admin-date-modal').classList.add('open'); }
+function applyAdminDate() {
+  const d = document.getElementById('admin-date-input').value; if (!d) return toast('Choisissez une date.', 'warn');
+  state.activeDate = d; state.adminOverrideActive = true; lastRepayDateSynced = ''; saveLocal(); closeModal('admin-date-modal'); renderAll(); toast(`Date admin appliquée : ${formatFR(d)}.`);
+}
+function resetToCalendar2027Saturday() { state.activeDate = getDefault2027Date(); state.adminOverrideActive = false; lastRepayDateSynced = ''; saveLocal(); closeModal('admin-date-modal'); renderAll(); toast('Retour au calendrier standard 2027.'); }
+
+function showView(view) {
+  document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+  document.getElementById(`view-${view}`).classList.remove('hidden');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  const titles = { home: 'Accueil', epargne: 'Épargner', emprunt: 'Emprunts & Remboursement', solidarite: 'Solidarité', rapport: 'Rapport Global', whatsapp: 'WhatsApp & Contacts' };
+  document.getElementById('page-title').textContent = titles[view] || 'Accueil';
+  renderAll();
+}
+function setLoanMode(mode) {
+  loanMode = mode;
+  document.getElementById('loan-panel-emprunt').classList.toggle('hidden', mode !== 'emprunt');
+  document.getElementById('loan-panel-remboursement').classList.toggle('hidden', mode !== 'remboursement');
+  document.getElementById('mode-emprunt-btn').classList.toggle('active-tab', mode === 'emprunt');
+  document.getElementById('mode-remboursement-btn').classList.toggle('active-tab', mode === 'remboursement');
+  document.getElementById('em-draft-card').classList.toggle('hidden', mode === 'remboursement');
+  if (mode === 'remboursement') { syncRepaymentDate(); renderRemboursementPanel(); }
+}
+function openLoanRemboursementTab() { showView('emprunt'); setLoanMode('remboursement'); }
+function setSolidariteTab(tab) {
+  solidariteTab = tab;
+  document.getElementById('so-panel-cotisation').classList.toggle('hidden', tab !== 'cotisation');
+  document.getElementById('so-panel-intervention').classList.toggle('hidden', tab !== 'intervention');
+  document.getElementById('so-panel-penalite').classList.toggle('hidden', tab !== 'penalite');
+  document.getElementById('so-tab-cot').classList.toggle('active-tab', tab === 'cotisation');
+  document.getElementById('so-tab-int').classList.toggle('active-tab', tab === 'intervention');
+  document.getElementById('so-tab-pen').classList.toggle('active-tab', tab === 'penalite');
+  document.getElementById('so-cotisation-blocks').classList.toggle('hidden', tab !== 'cotisation');
+  if (tab === 'intervention') toggleInterventionNote();
+}
+function toggleInterventionNote() {
+  const reason = document.getElementById('int-reason').value, wrap = document.getElementById('int-note-wrap'), isOther = reason === 'Autre à préciser';
+  wrap.classList.toggle('hidden', !isOther); document.getElementById('int-note').disabled = !isOther; if (!isOther) document.getElementById('int-note').value = '';
+}
+function setRapportTab(tab) { rapportTab = tab; ['epargne', 'emprunt', 'solidarite'].forEach(k => { document.getElementById(`rep-panel-${k}`).classList.toggle('hidden', k !== tab); document.getElementById(`tab-rep-${k.slice(0, 2)}`).classList.toggle('active-tab', k === tab); }); }
+
+function restartSequence(type) { state.seq[type] = 1; saveLocal(); renderAll(); }
+function populateMemberSelects() {
+  const opts = state.members.map(m => `<option value="${m.id}">${m.label}</option>`).join('');
+  ['em-member', 'pen-member'].forEach(id => { const sel = document.getElementById(id); const prev = sel.value || '1'; sel.innerHTML = opts; sel.value = prev; });
+}
+function getMemberSavingsTotal(memberId) { return state.validated.epargne.filter(x => x.memberId === memberId).reduce((s, x) => s + x.amount, 0) + state.drafts.epargne.filter(x => x.memberId === memberId).reduce((s, x) => s + x.amount, 0); }
+function getLoanMultiplierForDate(iso) { const m = Number((iso || '2027-01-02').split('-')[1] || 1); return m <= 6 ? 3 : (m <= 9 ? 2 : 1); }
+
+function isEpargneRecorded(memberId) {
+  return state.validated.epargne.some(x => x.memberId === memberId && x.date === state.activeDate) || state.drafts.epargne.some(x => x.memberId === memberId && x.date === state.activeDate);
+}
+function findNextUnrecordedEpargneMember(startAfterId = 0) {
+  for (let off = 1; off <= MEMBER_COUNT; off++) { const id = ((startAfterId - 1 + off) % MEMBER_COUNT) + 1; if (!isEpargneRecorded(id)) return id; }
+  return 1;
+}
+function jumpToNextUnrecordedEpargne() {
+  const cur = Number(state.seq.epargne || 1);
+  state.seq.epargne = findNextUnrecordedEpargneMember(cur);
+  saveLocal(); renderAll(); toast(`Passage au membre N° ${state.seq.epargne}.`);
+}
+
+function renderEpargneInfo() {
+  const memberId = Math.min(MEMBER_COUNT, Math.max(1, Number(state.seq.epargne || 1)));
+  document.getElementById('ep-member-display').value = `N° ${memberId}`;
+  const parts = Math.max(0, Math.min(5, Number(document.getElementById('ep-parts').value || 0)));
+  document.getElementById('ep-amount').value = formatFC(parts * PART_PRICE);
+  const exists = isEpargneRecorded(memberId);
+  document.getElementById('ep-msg').innerHTML = exists ? `<div class="alert alert-warn">N° ${memberId} est déjà présent pour le ${formatFR(state.activeDate)}.</div>` : `<div class="alert alert-ok">Membre automatique : <strong>N° ${memberId}</strong>.</div>`;
+  document.getElementById('ep-next-unrecorded-btn').classList.toggle('hidden', !exists);
+  document.getElementById('ep-add-btn').disabled = !canModifyData();
+}
+function addDraftEpargne() {
+  if (!canModifyData()) return toast('Aucune modification autorisée avant le samedi.', 'danger');
+  const memberId = Math.min(MEMBER_COUNT, Math.max(1, Number(state.seq.epargne || 1)));
+  const parts = Number(document.getElementById('ep-parts').value);
+  if (parts < 0 || parts > 5 || Number.isNaN(parts)) return toast('Parts entre 0 et 5.', 'danger');
+  if (isEpargneRecorded(memberId)) return toast(`N° ${memberId} déjà présent.`, 'warn');
+  state.drafts.epargne.push({ date: state.activeDate, memberId, parts, amount: parts * PART_PRICE });
+  state.drafts.epargne.sort((a, b) => a.memberId - b.memberId);
+  state.seq.epargne = memberId < MEMBER_COUNT ? memberId + 1 : 1;
+  saveLocal(); document.getElementById('ep-parts').value = 0; renderAll();
+}
+function isAllMembersInEpargneDraft() { const set = new Set(state.drafts.epargne.filter(x => x.date === state.activeDate).map(x => x.memberId)); for (let i = 1; i <= MEMBER_COUNT; i++) if (!set.has(i)) return false; return true; }
+function renderEpargneDraft() {
+  const list = state.drafts.epargne;
+  document.getElementById('draft-ep-body').innerHTML = list.map((r, i) => `<tr><td>${formatFR(r.date)}</td><td>N° ${r.memberId}</td><td>${r.parts}</td><td>${formatFC(r.amount)}</td><td><button class="btn" onclick="removeDraft('epargne',${i})">Retirer</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Aucun brouillon</td></tr>';
+  const count = new Set(list.filter(x => x.date === state.activeDate).map(x => x.memberId)).size;
+  document.getElementById('ep-progress-fill').style.width = `${Math.round((count / MEMBER_COUNT) * 100)}%`;
+  const ok = isAllMembersInEpargneDraft();
+  document.getElementById('ep-completion-text').textContent = ok ? `Tous les membres (1 à ${MEMBER_COUNT}) sont présents.` : `Progression : ${count} / ${MEMBER_COUNT} membres saisis.`;
+  document.getElementById('ep-confirm-wrap').style.display = ok ? 'flex' : 'none';
+  const btn = document.querySelector('#ep-confirm-wrap button'); if (btn) btn.disabled = !canModifyData();
+}
+
+function computeLoanDetails(loan) {
+  const capital = Number(loan.capital || 0), due1 = addMonthsISO(loan.date, 2), due2 = addMonthsISO(loan.date, 3), due3 = addMonthsISO(loan.date, 4);
+  const payments = loan.payments || [], totalPaid = payments.reduce((s, p) => s + Number(p.amount || 0), 0);
+  const int1 = Math.round(capital * 0.10);
+  let balance = Math.max(0, capital + int1 - totalPaid), activeTranche = 1, nextDue = due1, nextInterest = 0;
+  if (state.activeDate >= due1) { balance = Math.max(0, balance + Math.round(balance * 0.10)); activeTranche = 2; nextDue = due2; }
+  if (state.activeDate >= due2) { balance = Math.max(0, balance + Math.round(balance * 0.10)); activeTranche = 3; nextDue = due3; }
+  nextInterest = balance === 0 ? 0 : Math.round(balance * 0.10);
+  const daysToNext = daysBetweenISO(state.activeDate, nextDue), spanDays = Math.max(1, daysBetweenISO(loan.date, nextDue));
+  const progressPct = Math.max(0, Math.min(100, Math.round(((spanDays - daysToNext) / spanDays) * 100)));
+  return { capital, due1, due2, due3, nextDue, daysToNext, progressPct, totalPaid, remainingDebt: balance, nextInterest, activeTranche, payments };
+}
+function goToMemberInReport(memberId) { highlightedMemberId = memberId; showView('rapport'); setRapportTab('emprunt'); }
+function returnToLoanMember(memberId) { highlightedMemberId = null; showView('emprunt'); setLoanMode('emprunt'); document.getElementById('em-member').value = String(memberId); renderEmpruntInfo(); }
+function getSelectedRembMember() { const idx = Number(document.getElementById('remb-loan-select').value); return state.validated.emprunt[idx]?.memberId || 1; }
+function syncRepaymentDate() { if (lastRepayDateSynced !== state.activeDate) { document.getElementById('remb-date').value = state.activeDate; lastRepayDateSynced = state.activeDate; } }
+
+function renderEmpruntInfo() {
+  const memberId = Number(document.getElementById('em-member').value || 1), amount = Math.max(0, Number(document.getElementById('em-amount').value || 0));
+  const mult = getLoanMultiplierForDate(state.activeDate), savings = getMemberSavingsTotal(memberId), maxLoan = savings * mult;
+  document.getElementById('em-tier-label').textContent = `${mult}×`; document.getElementById('em-cap-display').value = formatFC(maxLoan);
+  const activeLoan = state.validated.emprunt.find(l => l.memberId === memberId && computeLoanDetails(l).remainingDebt > 0);
+  if (activeLoan) {
+    const d = computeLoanDetails(activeLoan);
+    document.getElementById('em-elig-box').innerHTML = `<div class="alert alert-danger"><strong>Non éligible — N° ${memberId} :</strong> reste <strong>${formatFC(d.remainingDebt)}</strong>.<div class="row-actions" style="margin-top:8px"><button type="button" class="btn" onclick="goToMemberInReport(${memberId})">Vérifier dans le rapport global</button><button type="button" class="btn btn-primary" onclick="returnToLoanMember(${memberId})">Revenir à N° ${memberId}</button></div></div>`;
+    document.getElementById('em-add-btn').disabled = true; return;
+  }
+  if (amount > maxLoan) { document.getElementById('em-elig-box').innerHTML = `<div class="alert alert-warn">Plafond dépassé : max <strong>${formatFC(maxLoan)}</strong>.</div>`; document.getElementById('em-add-btn').disabled = true; return; }
+  document.getElementById('em-elig-box').innerHTML = `<div class="alert alert-ok">Éligible : plafond <strong>${formatFC(maxLoan)}</strong>.</div>`;
+  document.getElementById('em-add-btn').disabled = !canModifyData() || amount <= 0;
+}
+function addDraftEmprunt() {
+  if (!canModifyData()) return toast('Aucune modification autorisée avant le samedi.', 'danger');
+  const memberId = Number(document.getElementById('em-member').value), capital = Number(document.getElementById('em-amount').value);
+  const maxLoan = getMemberSavingsTotal(memberId) * getLoanMultiplierForDate(state.activeDate);
+  if (state.validated.emprunt.some(l => l.memberId === memberId && computeLoanDetails(l).remainingDebt > 0)) return toast('Dette active.', 'danger');
+  if (!capital || capital <= 0 || capital > maxLoan) return toast('Montant hors plafond.', 'danger');
+  state.drafts.emprunt.push({ date: state.activeDate, memberId, capital, dueDate: addMonthsISO(state.activeDate, 2), payments: [] });
+  saveLocal(); renderAll();
+}
+function renderRemboursementPanel(preselectIdx = null) {
+  syncRepaymentDate();
+  const activeLoans = state.validated.emprunt.map((l, idx) => ({ l, idx, d: computeLoanDetails(l) })).filter(x => x.d.remainingDebt > 0);
+  const sel = document.getElementById('remb-loan-select');
+  if (!activeLoans.length) { sel.innerHTML = '<option value="">Aucune dette active</option>'; document.getElementById('remb-details').innerHTML = '<div class="alert alert-ok">Aucune dette d\'emprunt en cours.</div>'; document.getElementById('remb-submit-btn').disabled = true; return; }
+  sel.innerHTML = activeLoans.map(x => `<option value="${x.idx}">N° ${x.l.memberId} — Reste : ${formatFC(x.d.remainingDebt)}</option>`).join('');
+  if (preselectIdx !== null && activeLoans.some(x => x.idx === preselectIdx)) sel.value = String(preselectIdx);
+  const idx = Number(sel.value), loan = state.validated.emprunt[idx], d = computeLoanDetails(loan);
+  const pay = Number(document.getElementById('remb-amount').value || 0), over = pay > d.remainingDebt, after = Math.max(0, d.remainingDebt - Math.max(0, pay));
+  document.getElementById('remb-details').innerHTML = `<div class="alert ${over ? 'alert-danger' : 'alert-warn'}">${over ? `Paiement superflu interdit (max : ${formatFC(d.remainingDebt)}).` : `Dû : <strong>${formatFC(d.remainingDebt)}</strong> • Payé : <strong>${formatFC(d.totalPaid)}</strong> • Reste : <strong>${formatFC(after)}</strong> • Prochain intérêt (10%) : <strong>${formatFC(Math.round(after * 0.10))}</strong> • Échéance : <strong>${formatFR(d.nextDue)}</strong>`}</div><div class="progress-bar"><div class="progress-fill ${d.daysToNext <= 0 ? 'danger' : (d.daysToNext <= 15 ? 'warn' : '')}" style="width:${d.progressPct}%"></div></div>`;
+  document.getElementById('remb-submit-btn').disabled = !canModifyData() || over || pay <= 0;
+}
+function applyRemboursementFromPanel() {
+  if (!canModifyData()) return toast('Remboursement bloqué hors samedi.', 'danger');
+  const idx = Number(document.getElementById('remb-loan-select').value), loan = state.validated.emprunt[idx]; if (!loan) return;
+  const d = computeLoanDetails(loan), payDate = document.getElementById('remb-date').value || state.activeDate, amount = Number(document.getElementById('remb-amount').value);
+  if (!amount || amount <= 0 || amount > d.remainingDebt) return toast('Montant invalide ou superflu.', 'danger');
+  loan.payments = loan.payments || []; loan.payments.push({ date: payDate, amount });
+  saveLocal(); document.getElementById('remb-amount').value = ''; renderAll(); toast(`Paiement de ${formatFC(amount)} enregistré.`);
+}
+
+function toggleDebtBox() { debtBoxOpen = !debtBoxOpen; document.getElementById('so-debt-box').classList.toggle('hidden', !debtBoxOpen); if (!debtBoxOpen) { document.getElementById('so-debt-amount').value = 0; document.getElementById('so-debt-preview').innerHTML = ''; } else renderSolidaritePreview(); }
+
+function getConfirmedSolidariteDates() {
+  return Array.from(new Set(state.validated.solidarite.map(x => x.date).filter(d => d <= state.activeDate))).sort();
+}
+function getSolidariteSummary(memberId) {
+  const confirmedDates = getConfirmedSolidariteDates();
+  const paidByDate = new Map();
+  state.validated.solidarite.filter(x => x.memberId === memberId).forEach(x => {
+    (x.allocations || []).forEach(a => paidByDate.set(a.date, (paidByDate.get(a.date) || 0) + a.amount));
+  });
+  const missingDates = confirmedDates.filter(d => (paidByDate.get(d) || 0) < SOLIDARITE_PRICE);
+  const debt = missingDates.reduce((sum, d) => sum + (SOLIDARITE_PRICE - (paidByDate.get(d) || 0)), 0);
+  return { confirmedDates, missingDates, debt, paidToday: (paidByDate.get(state.activeDate) || 0) >= SOLIDARITE_PRICE };
+}
+function findNextDisputeMember(startAfterId = 0) { for (let off = 1; off <= MEMBER_COUNT; off++) { const id = ((startAfterId - 1 + off) % MEMBER_COUNT) + 1; if (!getSolidariteSummary(id).paidToday) return id; } return state.seq.solidarite || 1; }
+function findPrevDisputeMember(startBeforeId = 1) { for (let off = 1; off <= MEMBER_COUNT; off++) { const id = ((startBeforeId - 1 - off + MEMBER_COUNT * 2) % MEMBER_COUNT) + 1; if (!getSolidariteSummary(id).paidToday) return id; } return state.seq.solidarite || 1; }
+function jumpNextDisputeMember() { state.seq.solidarite = findNextDisputeMember(Number(state.seq.solidarite || 1)); saveLocal(); renderAll(); }
+function jumpPrevDisputeMember() { state.seq.solidarite = findPrevDisputeMember(Number(state.seq.solidarite || 1)); saveLocal(); renderAll(); }
+
+function renderSolidaritePreview() {
+  const memberId = Math.min(MEMBER_COUNT, Math.max(1, Number(state.seq.solidarite || 1))), s = getSolidariteSummary(memberId);
+  document.getElementById('so-max-debt').textContent = formatFC(s.debt);
+  const pay = Number(document.getElementById('so-debt-amount').value || 0), box = document.getElementById('so-debt-preview'), btn = document.getElementById('so-add-btn');
+  if (pay > s.debt) { box.innerHTML = `<div class="alert alert-danger">Paiement superflu interdit (max : ${formatFC(s.debt)}).</div>`; btn.disabled = true; return; }
+  btn.disabled = !canModifyData();
+  if (s.debt === 0) { box.innerHTML = `<div class="alert alert-ok">En ordre de solidarité.</div>`; return; }
+  const rem = Math.max(0, s.debt - Math.max(0, pay));
+  box.innerHTML = rem === 0 && pay > 0 ? `<div class="alert alert-ok">Vous êtes sur le point de vous acquitter de la dette de solidarité (reste : 0 FC).</div>` : `<div class="alert alert-warn">Reste après paiement : <strong>${formatFC(rem)}</strong>.</div>`;
+}
+function renderSolidariteInfo() {
+  const memberId = Math.min(MEMBER_COUNT, Math.max(1, Number(state.seq.solidarite || 1)));
+  document.getElementById('so-member-display').value = `N° ${memberId}`;
+  const s = getSolidariteSummary(memberId);
+  document.getElementById('so-weeks-unpaid').textContent = `${s.missingDates.length} semaine(s)`;
+  document.getElementById('so-dette').textContent = formatFC(s.debt);
+  document.getElementById('so-reduce-btn').disabled = s.debt === 0;
+  document.getElementById('so-msg').innerHTML = s.debt === 0 ? `<div class="alert alert-ok">N° ${memberId} est en ordre de solidarité.</div>` : `<div class="alert alert-warn">N° ${memberId} : <strong>${s.missingDates.length} semaine(s)</strong> — Montant dû : <strong>${formatFC(s.debt)}</strong>.</div>`;
+  document.getElementById('so-add-btn').disabled = !canModifyData(); document.getElementById('so-skip-btn').disabled = !canModifyData();
+  if (debtBoxOpen) renderSolidaritePreview();
+}
+function allocateSolidaritePayment(memberId, baseAmount, debtPaymentAmount, currentDate) {
+  const s = getSolidariteSummary(memberId), allocations = [];
+  if (baseAmount > 0) allocations.push({ date: currentDate, amount: baseAmount });
+  const filledDates = []; let rem = debtPaymentAmount;
+  for (const d of s.missingDates) { if (rem <= 0) break; const put = Math.min(SOLIDARITE_PRICE, rem); allocations.push({ date: d, amount: put }); rem -= put; if (put >= SOLIDARITE_PRICE) filledDates.push(d); }
+  return { allocations, filledDates };
+}
+function addDraftSolidarite(skipBase) {
+  if (!canModifyData()) return toast('Aucune modification autorisée avant le samedi.', 'danger');
+  const memberId = Math.min(MEMBER_COUNT, Math.max(1, Number(state.seq.solidarite || 1))), s = getSolidariteSummary(memberId);
+  const base = skipBase ? 0 : SOLIDARITE_PRICE, debtPaid = (!skipBase && debtBoxOpen) ? Number(document.getElementById('so-debt-amount').value || 0) : 0;
+  if (debtPaid < 0 || debtPaid > s.debt) return toast('Paiement superflu interdit.', 'danger');
+  const alloc = allocateSolidaritePayment(memberId, base, debtPaid, state.activeDate);
+  state.drafts.solidarite.push({ date: state.activeDate, memberId, debtBefore: s.debt, base, debtPaid, total: base + debtPaid, allocations: alloc.allocations, filledDates: alloc.filledDates });
+  debtBoxOpen = false; document.getElementById('so-debt-box').classList.add('hidden'); document.getElementById('so-debt-amount').value = 0;
+  state.seq.solidarite = memberId < MEMBER_COUNT ? memberId + 1 : 1;
+  saveLocal(); renderAll();
+}
+function addDraftIntervention() {
+  if (!canModifyData()) return toast('Aucune modification autorisée avant le samedi.', 'danger');
+  const reason = document.getElementById('int-reason').value, note = reason === 'Autre à préciser' ? document.getElementById('int-note').value.trim() : '', amount = Number(document.getElementById('int-amount').value);
+  if (!amount || amount <= 0) return toast('Montant invalide.', 'danger');
+  state.drafts.intervention.push({ date: state.activeDate, reason, note, amount });
+  saveLocal(); document.getElementById('int-amount').value = 0; document.getElementById('int-note').value = ''; renderAll();
+}
+function addDraftPenalite() {
+  if (!canModifyData()) return toast('Aucune modification autorisée avant le samedi.', 'danger');
+  const memberId = Number(document.getElementById('pen-member').value), amount = Number(document.getElementById('pen-amount').value), reason = document.getElementById('pen-reason').value.trim();
+  if (!amount || amount <= 0) return toast('Montant invalide.', 'danger');
+  if (!reason) return toast('Veuillez saisir le motif de la pénalité.', 'warn');
+  state.drafts.penalite.push({ date: state.activeDate, memberId, reason, amount });
+  saveLocal(); document.getElementById('pen-amount').value = 0; document.getElementById('pen-reason').value = ''; renderAll();
+}
+function renderSolidaritePendingSummary() {
+  const pending = state.members.map(m => ({ m, s: getSolidariteSummary(m.id) })).filter(x => x.s.debt > 0);
+  if (!pending.length) { document.getElementById('so-pending-summary').innerHTML = '<div class="alert alert-ok">Aucun membre redevable enregistré après confirmation.</div>'; return; }
+  document.getElementById('so-pending-summary').innerHTML = pending.map(({ m, s }) => {
+    const onlyToday = s.missingDates.length === 1 && s.missingDates[0] === state.activeDate;
+    return `<div class="member-block"><strong>${m.label}</strong> — Dette : <strong>${formatFC(s.debt)}</strong> • Dates : ${s.missingDates.map(d => d === state.activeDate ? `${formatFR(d)} (Aujourd'hui)` : formatFR(d)).join(', ')}${onlyToday ? ' — <strong>Aujourd\'hui</strong>' : ''}</div>`;
+  }).join('');
+}
+
+function removeDraft(type, i) { state.drafts[type].splice(i, 1); saveLocal(); renderAll(); }
+function openConfirmModal(type) {
+  if (!canModifyData()) return toast('Confirmation bloquée avant le samedi.', 'danger');
+  if (type === 'epargne' && !isAllMembersInEpargneDraft()) return toast('Tous les membres doivent être présents.', 'warn');
+  const list = state.drafts[type]; if (!list.length) return toast('Aucun brouillon à confirmer.', 'warn');
+  document.getElementById('confirm-title').textContent = `Confirmer l'opération (${type})`;
+  document.getElementById('confirm-summary').textContent = `${list.length} ligne(s) seront enregistrées dans le rapport global.`;
+  document.getElementById('confirm-go-btn').onclick = () => { state.validated[type].push(...list); state.drafts[type] = []; saveLocal(); closeModal('confirm-modal'); renderAll(); toast(`Opération ${type} confirmée.`); };
+  document.getElementById('confirm-modal').classList.add('open');
+}
+function groupByDate(items) { const map = new Map(); items.forEach(item => { if (!map.has(item.date)) map.set(item.date, []); map.get(item.date).push(item); }); return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0])); }
+
+function getGlobalTotals() {
+  const epPrev = state.validated.epargne.filter(x => x.date < state.activeDate).reduce((s, x) => s + x.amount, 0);
+  const epDay = state.validated.epargne.filter(x => x.date === state.activeDate).reduce((s, x) => s + x.amount, 0);
+  const epAll = state.validated.epargne.reduce((s, x) => s + x.amount, 0);
+
+  const soPrev = state.validated.solidarite.filter(x => x.date < state.activeDate).reduce((s, x) => s + x.total, 0);
+  const soDay = state.validated.solidarite.filter(x => x.date === state.activeDate).reduce((s, x) => s + x.total, 0);
+  const soTotalAll = state.validated.solidarite.reduce((s, x) => s + x.total, 0);
+
+  const intTotal = state.validated.intervention.reduce((s, x) => s + x.amount, 0);
+  const penTotal = state.validated.penalite.reduce((s, x) => s + x.amount, 0);
+  const repTotal = state.validated.emprunt.reduce((s, l) => s + (l.payments || []).reduce((ps, p) => ps + p.amount, 0), 0);
+  const empTotal = state.validated.emprunt.reduce((s, l) => s + l.capital, 0);
+  const loanDebtsRemaining = state.validated.emprunt.reduce((s, l) => s + computeLoanDetails(l).remainingDebt, 0);
+  const solDebtsRemaining = state.members.reduce((s, m) => s + getSolidariteSummary(m.id).debt, 0);
+
+  const cashOnHand = epAll + repTotal + soTotalAll + penTotal - intTotal - empTotal;
+  const calculGeneral = cashOnHand + loanDebtsRemaining + solDebtsRemaining;
+  return { epPrev, epDay, epAll, soPrev, soDay, soTotalAll, intTotal, penTotal, repTotal, empTotal, loanDebtsRemaining, solDebtsRemaining, cashOnHand, calculGeneral };
+}
+
+function renderRapportGlobal() {
+  const g = getGlobalTotals();
+  document.getElementById('kpi-ep-prev-day').textContent = `${formatFC(g.epPrev)} + ${formatFC(g.epDay)}`;
+  document.getElementById('kpi-so-prev-day').textContent = `${formatFC(g.soPrev)} + ${formatFC(g.soDay)}`;
+  document.getElementById('kpi-int-total').textContent = formatFC(g.intTotal);
+  document.getElementById('kpi-general-total').textContent = formatFC(g.calculGeneral);
+  document.getElementById('rapport-calc-detail').textContent = `Caisse en espèces : ${formatFC(g.cashOnHand)} • Dettes emprunts dues : ${formatFC(g.loanDebtsRemaining)} • Dettes solidarité dues : ${formatFC(g.solDebtsRemaining)} (interventions déduites : -${formatFC(g.intTotal)})`;
+
+  document.getElementById('rep-ep-content').innerHTML = state.members.map(m => {
+    const rows = state.validated.epargne.filter(r => r.memberId === m.id);
+    if (!rows.length) return '';
+    const total = rows.reduce((s, r) => s + r.amount, 0);
+    const detail = rows.map(r => `${formatFR(r.date)} (${r.parts}p : ${formatFC(r.amount)})`).join(' ; ');
+    return `<div class="member-block"><div class="member-line"><strong>${m.label}</strong><span>${detail}</span><strong>Total : ${formatFC(total)}</strong></div></div>`;
+  }).filter(Boolean).join('') || '<p class="muted">Aucune épargne validée.</p>';
+
+  const emWithIdx = state.validated.emprunt.map((x, idx) => ({ ...x, idx }));
+  const emDates = groupByDate(emWithIdx);
+  document.getElementById('rep-em-content').innerHTML = emDates.length ? emDates.map(([date, rows]) => `<div class="date-separator">Opération du ${formatFR(date)}</div>` + rows.map(l => {
+    const d = computeLoanDetails(l), barClass = d.daysToNext <= 0 ? 'danger' : (d.daysToNext <= 15 ? 'warn' : '');
+    const hist = d.payments.length ? `<div class="payment-history">Paiements : ${d.payments.map(p => `${formatFC(p.amount)} le ${formatFR(p.date)}`).join(' ; ')}</div>` : '';
+    return `<div class="member-block ${highlightedMemberId === l.memberId ? 'highlight-target' : ''}"><div class="member-line"><strong>N° ${l.memberId}</strong><span>Capital : <strong>${formatFC(d.capital)}</strong></span><span class="${d.activeTranche === 1 ? 'tranche-red' : ''}">T1 (${formatFR(d.due1)})</span><span class="${d.activeTranche === 2 ? 'tranche-red' : ''}">T2 (${formatFR(d.due2)})</span><span class="${d.activeTranche === 3 ? 'tranche-red' : ''}">T3 (${formatFR(d.due3)})</span></div><div class="progress-bar"><div class="progress-fill ${barClass}" style="width:${d.progressPct}%"></div></div><div>Payé : <strong>${formatFC(d.totalPaid)}</strong> • <strong>Dette restante : ${formatFC(d.remainingDebt)}</strong> • Prochain intérêt (10%) : <strong>${formatFC(d.nextInterest)}</strong></div>${hist}${d.remainingDebt > 0 ? `<div class="row-actions"><button class="btn" onclick="openLoanRemboursementTab();renderRemboursementPanel(${l.idx})">Rembourser</button></div>` : ''}</div>`;
+  }).join('')).join('') : '<p class="muted">Aucun emprunt validé.</p>';
+
+  const solRestante = Math.max(0, g.soTotalAll + g.penTotal - g.intTotal);
+  const intsTxt = state.validated.intervention.length ? ` • Détail interventions : ${state.validated.intervention.map(x => `${formatFR(x.date)} ${x.reason}${x.note ? ' (' + x.note + ')' : ''} -${formatFC(x.amount)}`).join(' ; ')}` : '';
+  document.getElementById('rep-so-totals').innerHTML = `Précédent : <strong>${formatFC(g.soPrev)}</strong> • Jour : <strong>${formatFC(g.soDay)}</strong> • Total cotisations : <strong>${formatFC(g.soTotalAll)}</strong> • Pénalités : <strong>+${formatFC(g.penTotal)}</strong> • Interventions : <strong>-${formatFC(g.intTotal)}</strong> • <strong>Solidarité restante : ${formatFC(solRestante)}</strong>${intsTxt}`;
+
+  const confirmedDates = getConfirmedSolidariteDates();
+  document.getElementById('rep-so-content').innerHTML = confirmedDates.length ? state.members.map(m => {
+    const s = getSolidariteSummary(m.id);
+    const weekEntries = confirmedDates.map(satDate => {
+      const paidForSat = state.validated.solidarite
+        .filter(entry => entry.memberId === m.id)
+        .reduce((sum, entry) => {
+          const a = (entry.allocations || []).find(x => x.date === satDate);
+          return sum + (a ? a.amount : 0);
+        }, 0);
+      const rem = Math.max(0, SOLIDARITE_PRICE - paidForSat);
+      return `${formatFR(satDate)}:${rem === 0 ? 'OK' : rem + 'FC'}`;
+    });
+    const pens = state.validated.penalite.filter(x => x.memberId === m.id);
+    const penTxt = pens.length ? ` • Pénalités : ${pens.map(p => `${formatFR(p.date)} +${formatFC(p.amount)} (${p.reason})`).join(' ; ')}` : '';
+    return `<div class="member-block"><div class="member-line"><strong>${m.label}</strong><span>${weekEntries.join(' | ')}</span><strong>Cumul dû : ${formatFC(s.debt)}</strong></div>${penTxt ? `<div class="muted" style="margin-top:4px">${penTxt}</div>` : ''}</div>`;
+  }).join('') : '<p class="muted">Aucune opération de solidarité confirmée dans le rapport global.</p>';
+}
+
+function buildWhatsAppMessageForMember(memberId) {
+  const g = getGlobalTotals();
+  const epRows = state.validated.epargne.filter(r => r.memberId === memberId);
+  const epTotal = epRows.reduce((s, r) => s + r.amount, 0);
+  const epParts = epRows.reduce((s, r) => s + r.parts, 0);
+
+  const soRows = state.validated.solidarite.filter(r => r.memberId === memberId);
+  const soTotal = soRows.reduce((s, r) => s + r.total, 0);
+  const soSummary = getSolidariteSummary(memberId);
+
+  const penRows = state.validated.penalite.filter(r => r.memberId === memberId);
+  const penTotal = penRows.reduce((s, r) => s + r.amount, 0);
+
+  const loans = state.validated.emprunt.filter(l => l.memberId === memberId);
+  const empCapital = loans.reduce((s, l) => s + l.capital, 0);
+  const empPaid = loans.reduce((s, l) => s + (l.payments || []).reduce((ps, p) => ps + p.amount, 0), 0);
+  const empDebt = loans.reduce((s, l) => s + computeLoanDetails(l).remainingDebt, 0);
+  const empNextInt = loans.reduce((s, l) => s + computeLoanDetails(l).nextInterest, 0);
+
+  const debtLines = [];
+  if (empDebt > 0) debtLines.push(`- Emprunt : ${formatFC(empDebt)} (prochain intérêt 10% : ${formatFC(empNextInt)})`);
+  if (soSummary.debt > 0) debtLines.push(`- Solidarité : ${formatFC(soSummary.debt)} (${soSummary.missingDates.length} semaine(s) confirmée(s))`);
+  const debtSection = debtLines.length ? debtLines.join('\n') : '- Aucune dette enregistrée, vous êtes en ordre.';
+
+  return [
+    `*${AVEC_CONFIG.nom}*`,
+    `${AVEC_CONFIG.presentationCourte}`,
+    `Date : ${formatFR(state.activeDate)} • Membre : *N° ${memberId}*`,
+    ``,
+    `*1. Votre rapport personnel*`,
+    `- Épargne cumulée : ${formatFC(epTotal)} (${epParts} part(s))`,
+    `- Solidarité versée : ${formatFC(soTotal)}`,
+    `- Emprunts : capital ${formatFC(empCapital)} | payé ${formatFC(empPaid)}`,
+    `- Pénalités : ${formatFC(penTotal)}`,
+    ``,
+    `*2. Avancement de l'AVEC (totaux)*`,
+    `- Épargne globale : ${formatFC(g.epAll)}`,
+    `- Solidarité globale : ${formatFC(g.soTotalAll)}`,
+    `- Interventions sociales : ${formatFC(g.intTotal)}`,
+    `- Caisse en espèces : ${formatFC(g.cashOnHand)}`,
+    `- Calcul général : ${formatFC(g.calculGeneral)}`,
+    ``,
+    `*3. Vos dettes envers l'organisation*`,
+    debtSection,
+    ``,
+    `Merci pour votre fidélité, votre régularité et votre engagement au sein de *${AVEC_CONFIG.nom}*.`
+  ].join('\n');
+}
+
+function saveWhatsApp(id) { const m = state.members.find(x => x.id === id); if (m) { m.whatsapp = document.getElementById(`wa-input-${id}`).value.trim(); saveLocal(); toast(`Numéro enregistré pour N° ${id}.`); } }
+function startWhatsAppBroadcast() { waQueue = state.members.filter(m => m.whatsapp); if (!waQueue.length) return toast('Ajoutez au moins un numéro.', 'warn'); waIndex = 0; openWhatsAppStep(); }
+function openWhatsAppStep() {
+  const m = waQueue[waIndex];
+  document.getElementById('wa-step-info').textContent = `Membre ${waIndex + 1} / ${waQueue.length} — N° ${m.id} (${m.whatsapp})`;
+  document.getElementById('wa-message').value = buildWhatsAppMessageForMember(m.id);
+  document.getElementById('wa-modal').classList.add('open');
+}
+function sendCurrentWhatsApp() {
+  const m = waQueue[waIndex];
+  window.open(`https://wa.me/${m.whatsapp.replace(/[^\d]/g, '')}?text=${encodeURIComponent(document.getElementById('wa-message').value)}`, '_blank', 'noopener');
+  waIndex++;
+  if (waIndex < waQueue.length) openWhatsAppStep();
+  else { closeModal('wa-modal'); toast('Notifications terminées.'); }
+}
+
+function openResetModal() { document.getElementById('reset-check').checked = false; document.getElementById('reset-modal').classList.add('open'); }
+function performReset() {
+  if (!document.getElementById('reset-check').checked) return toast('Cochez la case.', 'warn');
+  state = createEmptyState(); lastRepayDateSynced = ''; saveLocal(); closeModal('reset-modal'); renderAll(); toast('Base réinitialisée à zéro.');
+}
+function updateBadges() {
+  const soDraftCount = state.drafts.solidarite.length + state.drafts.intervention.length + state.drafts.penalite.length;
+  document.getElementById('badge-epargne').textContent = state.drafts.epargne.length;
+  document.getElementById('badge-emprunt').textContent = state.drafts.emprunt.length;
+  document.getElementById('badge-solidarite').textContent = soDraftCount;
+  document.getElementById('home-b-ep').textContent = state.drafts.epargne.length;
+  document.getElementById('home-b-em').textContent = state.drafts.emprunt.length;
+  document.getElementById('home-b-so').textContent = soDraftCount;
+}
+
+function renderAll() {
+  document.getElementById('home-org-name').textContent = AVEC_CONFIG.nom; document.getElementById('sidebar-name').textContent = AVEC_CONFIG.nom;
+  document.getElementById('home-presentation').textContent = AVEC_CONFIG.presentationLongue; document.getElementById('home-motto-track').textContent = AVEC_CONFIG.devise;
+  document.getElementById('home-pres-short').textContent = AVEC_CONFIG.presentationCourte; document.getElementById('home-objectives').textContent = AVEC_CONFIG.objectifs; document.getElementById('home-vision').textContent = AVEC_CONFIG.vision;
+
+  const satOk = isSaturday(state.activeDate), modOk = canModifyData();
+  document.getElementById('samedi-info').textContent = `Date active : ${formatFR(state.activeDate)} • ${satOk ? 'Samedi 2027' : 'Hors samedi'}${state.adminOverrideActive ? ' (Mode Admin)' : ''}`;
+  const badge = document.getElementById('day-status-badge');
+  badge.textContent = modOk ? (satOk ? 'Samedi — Saisie ouverte' : 'Admin — Modification active') : 'Hors samedi — Lecture seule';
+  badge.style.background = modOk ? '#dcfce7' : '#fee2e2'; badge.style.color = modOk ? '#15803d' : '#b91c1c';
+  document.getElementById('saturday-guard-banner').innerHTML = modOk ? '' : `<div class="alert alert-danger">Avant le samedi, aucune modification n'est autorisée. Utilisez <strong>Mode Admin (⚙️)</strong>.</div>`;
+
+  updateBadges(); populateMemberSelects(); renderEpargneInfo(); renderEpargneDraft(); renderEmpruntInfo(); renderRemboursementPanel(); renderSolidariteInfo(); renderSolidaritePendingSummary();
+
+  const debtors = state.validated.emprunt.map(l => ({ id: l.memberId, d: computeLoanDetails(l) })).filter(x => x.d.remainingDebt > 0);
+  document.getElementById('em-concise-summary').textContent = debtors.length ? debtors.map(x => `N° ${x.id} : dette ${formatFC(x.d.remainingDebt)}`).join(' ; ') : 'Aucune dette d\'emprunt active.';
+
+  document.getElementById('draft-em-body').innerHTML = state.drafts.emprunt.map((r, i) => `<tr><td>${formatFR(r.date)}</td><td>N° ${r.memberId}</td><td>${formatFC(r.capital)}</td><td>${formatFC(r.capital + Math.round(r.capital * 0.10))}</td><td><button class="btn" onclick="removeDraft('emprunt',${i})">Retirer</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Aucun brouillon</td></tr>';
+  document.getElementById('em-confirm-btn').disabled = !modOk;
+
+  document.getElementById('draft-so-body').innerHTML = state.drafts.solidarite.map((r, i) => `<tr><td>${formatFR(r.date)}</td><td>N° ${r.memberId}</td><td>${formatFC(r.debtBefore || 0)}</td><td>${formatFC(r.base)}</td><td>${formatFC(r.debtPaid)}</td><td>${formatFC(r.total)}</td><td><button class="btn" onclick="removeDraft('solidarite',${i})">Retirer</button></td></tr>`).join('') || '<tr><td colspan="7" class="muted">Aucun brouillon</td></tr>';
+  document.getElementById('so-confirm-btn').disabled = !modOk;
+
+  document.getElementById('draft-int-body').innerHTML = state.drafts.intervention.map((r, i) => `<tr><td>${formatFR(r.date)}</td><td>${r.reason}</td><td>${r.note || '—'}</td><td>${formatFC(r.amount)}</td><td><button class="btn" onclick="removeDraft('intervention',${i})">Retirer</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Aucune intervention</td></tr>';
+  document.getElementById('int-confirm-btn').disabled = !modOk; document.getElementById('int-add-btn').disabled = !modOk;
+
+  document.getElementById('draft-pen-body').innerHTML = state.drafts.penalite.map((r, i) => `<tr><td>${formatFR(r.date)}</td><td>N° ${r.memberId}</td><td>${r.reason}</td><td>${formatFC(r.amount)}</td><td><button class="btn" onclick="removeDraft('penalite',${i})">Retirer</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Aucune pénalité</td></tr>';
+  document.getElementById('pen-confirm-btn').disabled = !modOk; document.getElementById('pen-add-btn').disabled = !modOk;
+
+  renderRapportGlobal(); setRapportTab(rapportTab); setLoanMode(loanMode); setSolidariteTab(solidariteTab);
+  document.getElementById('wa-body').innerHTML = state.members.map(m => `<tr><td>${m.label}</td><td><input id="wa-input-${m.id}" value="${m.whatsapp}" placeholder="+243..." /></td><td><button class="btn" onclick="saveWhatsApp(${m.id})">Enregistrer</button></td></tr>`).join('');
+}
+
+saveLocal(); renderAll();
+</script>
+</body>
+</html>
